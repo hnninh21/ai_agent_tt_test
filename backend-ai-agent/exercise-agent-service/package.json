@@ -1,0 +1,20 @@
+{
+  "name": "exercise-agent-service",
+  "version": "1.0.0",
+  "description": "Exercise Agent Service for AI Agent Web",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "express": "^4.17.1",
+    "mongoose": "^6.0.0",
+    "multer": "^1.4.5-lts.1",
+    "pdf-parse": "^1.1.1",
+    "mammoth": "^1.4.21",
+    "dotenv": "^10.0.0",
+    "axios": "^1.7.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

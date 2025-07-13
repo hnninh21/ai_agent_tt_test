@@ -1,0 +1,147 @@
+version: "3.8"
+services:
+  mongo:
+    image: mongo
+    container_name: mongodb
+    ports:
+      - "27019:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - ai-agent-network
+
+  api-agent-gateway:
+    build: ./api-agent-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - AUTH_SERVICE_URL=http://auth-agent-service:6001
+      - USER_SERVICE_URL=http://user-agent-service:6002
+      - PLAN_SERVICE_URL=http://plan-agent-service:6003
+      - AI_SERVICE_URL=http://ai-agent-service:6004
+      - EMOTION_SERVICE_URL=http://emotion-agent-service:6005
+      - SUBJECT_SERVICE_URL=http://subject-agent-service:6006
+      - EXERCISE_SERVICE_URL=http://exercise-agent-service:6007
+      - ADMIN_SERVICE_URL=http://admin-agent-service:6008
+    depends_on:
+      - auth-agent-service
+      - user-agent-service
+      - plan-agent-service
+      - ai-agent-service
+      - emotion-agent-service
+      - subject-agent-service
+      - exercise-agent-service
+      - admin-agent-service
+    networks:
+      - ai-agent-network
+
+  auth-agent-service:
+    build: ./auth-agent-service
+    ports:
+      - "6001:6001"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/auth-agent-db
+      - JWT_SECRET=supersecret123
+    depends_on:
+      - mongo
+    networks:
+      - ai-agent-network
+
+  user-agent-service:
+    build: ./user-agent-service
+    ports:
+      - "6002:6002"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/user-agent-db
+      - JWT_SECRET=supersecret123
+    depends_on:
+      - mongo
+    networks:
+      - ai-agent-network
+
+  plan-agent-service:
+    build: ./plan-agent-service
+    ports:
+      - "6003:6003"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/plan-agent-db
+      - JWT_SECRET=supersecret123
+    depends_on:
+      - mongo
+    networks:
+      - ai-agent-network
+
+  ai-agent-service:
+    build: ./ai-agent-service
+    ports:
+      - "6004:6004"
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - PORT=6004
+      - JWT_SECRET=supersecret123
+    depends_on:
+      - mongo
+    networks:
+      - ai-agent-network
+
+  emotion-agent-service:
+    build: ./emotion-agent-service
+    ports:
+      - "6005:6005"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - JWT_SECRET=supersecret123
+    depends_on:
+      - mongo
+    networks:
+      - ai-agent-network
+
+  subject-agent-service:
+    build: ./subject-agent-service
+    ports:
+      - "6006:6006"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/subject-agent-db
+      - JWT_SECRET=supersecret123
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+    depends_on:
+      - mongo
+    networks:
+      - ai-agent-network
+
+  exercise-agent-service:
+    build: ./exercise-agent-service
+    ports:
+      - "6007:6007"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/exercise-agent-db
+      - JWT_SECRET=supersecret123
+    depends_on:
+      - mongo
+    networks:
+      - ai-agent-network
+
+  admin-agent-service:
+    build: ./admin-agent-service
+    ports:
+      - "6008:6008"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/admin-agent-db
+      - AUTH_DB_URI=mongodb://mongo:27017/auth-agent-db
+      - USER_DB_URI=mongodb://mongo:27017/user-agent-db
+      - SUBJECT_DB_URI=mongodb://mongo:27017/subject-agent-db
+      - PORT=6008
+      - JWT_SECRET=supersecret123
+    depends_on:
+      - mongo
+    networks:
+      - ai-agent-network
+
+networks:
+  ai-agent-network:
+    driver: bridge
+    name: ai-agent-network
+
+volumes:
+  mongo-data:
